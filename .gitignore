@@ -1,0 +1,16 @@
+# Ignore Node dependencies
+frontend/majestic-moon/node_modules/
+
+# Ignore Frontend build output
+frontend/majestic-moon/dist/
+frontend/majestic-moon/build/
+
+# Ignore Backend compilation output (Java)
+backend/target/
+backend/*.jar
+backend/*.class
+
+# Ignore IDE generated files
+.idea/
+.vscode/
+*.iml
