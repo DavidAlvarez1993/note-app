@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { toggleArchive, deleteNote } from "../services/NoteApiService";
-import { Trash2, Archive, RotateCcw } from "lucide-react";
+import { Trash2, Archive, RotateCcw, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { NoteForm } from "./NoteForm";
 
 interface Note {
   id: number;
@@ -19,6 +20,7 @@ interface NoteCardProps {
 export function NoteCard({ note, onActionCompleted }: NoteCardProps) {
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [isArchiving, setIsArchiving] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const handleToggleArchive = async () => {
     setIsArchiving(true);
@@ -46,6 +48,27 @@ export function NoteCard({ note, onActionCompleted }: NoteCardProps) {
     }
   };
 
+  const handleEditCompleted = () => {
+    onActionCompleted();
+  };
+
+  if (isEditing) {
+    return (
+      <Card className="shadow-2xl border-2 border-indigo-500 transition-all duration-300">
+        <CardHeader>
+          <CardTitle className="text-xl">Editando Nota</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <NoteForm
+            initialNote={note}
+            onNoteCompleted={handleEditCompleted}
+            onCancel={() => setIsEditing(false)} // Permitir cancelar la edición
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
   const ArchiveButtonIcon = note.isArchived ? RotateCcw : Archive;
   const archiveButtonText = note.isArchived ? "Unarchive" : "Archive";
 
@@ -61,6 +84,16 @@ export function NoteCard({ note, onActionCompleted }: NoteCardProps) {
       </CardContent>
 
       <div className="p-4 pt-0 flex justify-end space-x-2">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setIsEditing(true)}
+          disabled={isArchiving || isDeleting}
+        >
+          <Pencil className="h-4 w-4 text-indigo-500" />
+          <span className="sr-only">Edit Note</span>
+        </Button>
+
         <Button
           variant="outline"
           size="icon"

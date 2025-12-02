@@ -23,5 +23,5 @@ public class Note {
     @Lob 
     private String content;
     
-    private boolean isArchived = false;
+    private Boolean isArchived = false;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { createNote } from "../services/NoteApiService";
+import { createNote, updateNote } from "../services/NoteApiService";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,26 @@ interface NewNote {
   content: string;
 }
 
+interface Note extends NewNote {
+  id: number;
+  isArchived: boolean;
+}
 interface NoteFormProps {
-  onNoteCreated: () => void;
+  onNoteCompleted: () => void;
+  initialNote?: Note;
+  onCancel?: () => void;
 }
 
-export function NoteForm({ onNoteCreated }: NoteFormProps) {
-  const [title, setTitle] = useState<string>("");
-  const [content, setContent] = useState<string>("");
+export function NoteForm({
+  onNoteCompleted,
+  initialNote,
+  onCancel,
+}: NoteFormProps) {
+  const [title, setTitle] = useState<string>(initialNote?.title || "");
+  const [content, setContent] = useState<string>(initialNote?.content || "");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const isEditing = !!initialNote;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,20 +36,29 @@ export function NoteForm({ onNoteCreated }: NoteFormProps) {
 
     setIsLoading(true);
 
-    const newNote: NewNote = {
+    const dataToSend: NewNote = {
       title: title.trim(),
       content: content.trim(),
     };
 
     try {
-      await createNote(newNote);
+      if (isEditing && initialNote?.id) {
+        await updateNote(initialNote.id, dataToSend);
+      } else {
+        await createNote(dataToSend);
+      }
+      
+      if (!isEditing) {
+        setTitle("");
+        setContent("");
+      }
 
-      setTitle("");
-      setContent("");
-
-      onNoteCreated();
+      onNoteCompleted();
     } catch (error) {
-      console.error("Error creating note:", error);
+      console.error(
+        isEditing ? "Error updating note:" : "Error creating note:",
+        error,
+      );
     } finally {
       setIsLoading(false);
     }

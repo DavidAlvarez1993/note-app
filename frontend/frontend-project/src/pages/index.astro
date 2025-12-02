@@ -2,11 +2,11 @@
 import "../styles/global.css";
 // src/pages/index.astro
 import Layout from "@/layouts/Layout.astro";
-import { ActiveNotesDisplay } from "@/components/ActiveNotesDisplay.tsx";
+import { NoteDashboard } from "@/components/NoteDashboard.tsx";
 ---
 
 <Layout title="Active Notes">
   <main class="grow p-6 md:p-10">
-    <ActiveNotesDisplay client:load />
+    <NoteDashboard client:load />
   </main>
 </Layout>

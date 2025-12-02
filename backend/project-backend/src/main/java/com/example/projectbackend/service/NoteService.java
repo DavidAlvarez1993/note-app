@@ -14,7 +14,7 @@ public class NoteService {
     private NoteRepository noteRepository;
 
     public Note createNote(Note note) {
-        note.setArchived(false);
+        note.setIsArchived(false);
         return noteRepository.save(note);
     }
 
@@ -26,9 +26,9 @@ public class NoteService {
         return noteRepository.findByIsArchived(true);
     }
 
-    public Optional<Note> toggleArchive(Long id, boolean archive) {
+    public Optional<Note> toggleArchive(Long id, Boolean archive) {
         return noteRepository.findById(id).map(note -> {
-            note.setArchived(archive);
+            note.setIsArchived(archive);
             return noteRepository.save(note);
         });
     }

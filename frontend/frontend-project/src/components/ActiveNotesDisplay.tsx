@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { getActiveNotes } from "@/services/NoteApiService";
-import { NoteForm } from "@/components/NoteForm";
 import { NoteCard } from "@/components/NoteCard";
 
 interface Note {
@@ -10,7 +9,11 @@ interface Note {
   isArchived: boolean;
 }
 
-export function ActiveNotesDisplay() {
+interface ActiveNotesDisplayProps {
+    onActionCompleted: () => void;
+}
+
+export function ActiveNotesDisplay({ onActionCompleted }: ActiveNotesDisplayProps) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loadingList, setLoadingList] = useState<boolean>(true);
 
@@ -28,12 +31,11 @@ export function ActiveNotesDisplay() {
 
   useEffect(() => {
     fetchNotes();
-  }, []);
+  }, [onActionCompleted]);
 
   return (
     <div className="flex flex-col gap-8">
-      <NoteForm onNoteCreated={fetchNotes} />
-
+      
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {loadingList && (
           <p className="col-span-full text-center text-gray-500">
@@ -48,7 +50,7 @@ export function ActiveNotesDisplay() {
         )}
 
         {notes.map((note) => (
-          <NoteCard key={note.id} note={note} onActionCompleted={fetchNotes} />
+          <NoteCard key={note.id} note={note} onActionCompleted={onActionCompleted} />
         ))}
       </div>
     </div>
